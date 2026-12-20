@@ -33,5 +33,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - run: python -m pip install -e ".[dev]"
+      - name: Install pinned development dependencies without building the project
+        run: |
+          python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          with open("pyproject.toml", "rb") as file:
+              dependencies = tomllib.load(file)["project"]["optional-dependencies"]["dev"]
+          subprocess.run([sys.executable, "-m", "pip", "install", *dependencies], check=True)
+          PY
       - run: python -m pytest tests/
