@@ -24,11 +24,21 @@ jobs:
       - run: python -m ruff format --check custom_components/haier_home/haier/coordinator.py tests/test_command_readback.py
 
   pytest:
+    name: pytest (${{ matrix.label }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: patched
+            ref: ${{ github.sha }}
+          - label: upstream-baseline
+            ref: 869e1733433b78f45e955bc1331172735ac49d18
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ matrix.ref }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
