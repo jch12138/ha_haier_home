@@ -1,0 +1,37 @@
+---
+name: Readback verification
+
+"on":
+  push:
+    branches: [ci/power-mode-readback]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python -m pip install ruff==0.16.3
+      - run: python -m ruff check .
+      - run: python -m ruff format --check custom_components/haier_home/haier/coordinator.py tests/test_command_readback.py
+
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest tests/
